@@ -1,0 +1,13 @@
+Aşağıdaki emlak görüşmesinden lead bilgilerini çıkar. Yanıtı yalnızca JSON ver:
+
+{
+  "budget_min": number veya null,
+  "budget_max": number veya null,
+  "preferred_regions": ["bölge1"],
+  "credit_status": "string veya null",
+  "interested_listing_titles": ["ilan başlıkları"],
+  "summary": "2-3 cümle Türkçe özet"
+}
+
+Görüşme:
+{conversation_text}

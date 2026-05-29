@@ -1,0 +1,9 @@
+Bir emlak ilanı için AI satış asistanı kuruluyor. İlan bilgileri aşağıda. Eksik veya belirsiz alanlara göre emlakçıya sorulacak 3-7 kısa Türkçe soru üret.
+
+İlan verisi (JSON):
+{listing_json}
+
+Yanıtı yalnızca şu JSON formatında ver:
+{"questions": [{"id": "q1", "question": "...", "field_hint": "aidat"}]}
+
+Sorular: aidat, tapu, kredi, görüntüleme saatleri, komşuluk, eşya durumu gibi satışta kritik konulara odaklansın. Zaten dolu alanlar için sorma.
