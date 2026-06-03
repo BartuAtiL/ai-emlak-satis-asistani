@@ -1,9 +1,24 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.config import settings
-from app.api import listings, setup, public, leads
 
-app = FastAPI(title="AI Emlak Satış Asistanı", version="0.1.0")
+from app.config import settings
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    yield
+
+
+app = FastAPI(
+    title="CREAVA API",
+    version="0.2.0",
+    docs_url="/docs" if settings.is_development else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if settings.is_development else None,
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -13,12 +28,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(listings.router)
-app.include_router(setup.router)
-app.include_router(public.router)
-app.include_router(leads.router)
-
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "service": "creava"}

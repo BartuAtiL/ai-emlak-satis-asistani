@@ -29,19 +29,20 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isProtected =
-    request.nextUrl.pathname.startsWith("/dashboard") ||
-    request.nextUrl.pathname.startsWith("/listings");
+  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
 
-  if (!user && isProtected) {
+  if (!user && isAdminRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
+    url.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }
 
   if (user && request.nextUrl.pathname.startsWith("/auth")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    const next = request.nextUrl.searchParams.get("next");
+    url.pathname = next?.startsWith("/admin") ? next : "/admin/applications";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

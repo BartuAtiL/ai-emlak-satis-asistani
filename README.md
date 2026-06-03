@@ -1,87 +1,69 @@
-# AI Emlak Satış Asistanı
+# CREAVA
 
-Emlak ilanlarını yapay zekâ destekli dijital satış temsilcilerine dönüştüren MVP platformu.
+Bağımsız tasarımcılar için erken erişim landing page ve başvuru yönetim paneli.
 
 ## Stack
 
-- **Backend:** FastAPI (Python)
-- **Frontend:** Next.js 15 (React, TypeScript, Tailwind)
-- **Veritabanı & Auth:** Supabase (PostgreSQL + Auth)
+- **Frontend:** Next.js 15, React, TypeScript, Tailwind
+- **Veritabanı & Auth:** Supabase
+- **Backend (opsiyonel):** FastAPI — yalnızca health check
 
 ## Kurulum
 
 ### 1. Supabase
 
-1. [supabase.com](https://supabase.com) üzerinde proje oluşturun.
-2. SQL Editor'de [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql) dosyasını çalıştırın.
-3. **Settings → API** bölümünden URL, `anon` key ve `service_role` key alın.
-4. **Settings → API → JWT Settings** altından JWT secret'ı alın (backend auth için).
+SQL Editor'da [`supabase/RESET_CREAVA.sql`](supabase/RESET_CREAVA.sql) dosyasını çalıştırın.
 
-### 2. Backend
+Detaylar: [`supabase/README.md`](supabase/README.md)
 
-```bash
-cd backend
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-# .env dosyasını doldurun
-uvicorn app.main:app --reload --port 8000
-```
-
-### 3. Frontend
+### 2. Frontend
 
 ```bash
 cd frontend
 copy .env.local.example .env.local
-# NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_API_URL
+# Supabase URL, anon key ve CREAVA_ADMIN_EMAILS doldurun
 npm install
 npm run dev
 ```
 
-Uygulama: http://localhost:3000  
-API: http://localhost:8000  
-API docs: http://localhost:8000/docs
+- Ana sayfa: http://localhost:3000
+- Admin panel: http://localhost:3000/admin/applications
+- Giriş: http://localhost:3000/auth/login
 
-## Kullanım akışı
+Kayıt sonrası admin yetkisi:
 
-1. Emlakçı kayıt olur / giriş yapar.
-2. **Yeni ilan** → link + manuel bilgiler.
-3. **AI kurulum** → eksik detay soruları → asistan aktif.
-4. **Paylaş** → müşteri linki veya iframe embed kodu.
-5. Müşteri sohbet eder → iletişim bilgisi bırakır.
-6. Emlakçı **Özet** panelinde lead görür (telefon, bütçe, özet).
+```sql
+UPDATE public.profiles SET is_creava_admin = true
+WHERE id = (SELECT id FROM auth.users WHERE email = 'sizin@email.com');
+```
 
-## Ortam değişkenleri
+### 3. Backend (isteğe bağlı)
 
-| Backend `.env` | Açıklama |
-|----------------|----------|
-| `SUPABASE_URL` | Supabase proje URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role (sunucu tarafı DB) |
-| `SUPABASE_JWT_SECRET` | JWT doğrulama |
-| `OPENAI_API_KEY` | OpenAI API anahtarı |
-| `CORS_ORIGINS` | Frontend origin (ör. `http://localhost:3000`) |
-| `FRONTEND_URL` | Paylaşım linkleri için |
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+uvicorn app.main:app --reload --port 8000
+```
 
-| Frontend `.env.local` | Açıklama |
-|-----------------------|----------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase URL |
+## Ortam değişkenleri (frontend)
+
+| Değişken | Açıklama |
+|----------|----------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon key |
-| `NEXT_PUBLIC_API_URL` | FastAPI URL |
-| `NEXT_PUBLIC_APP_URL` | Public chat link base URL |
+| `CREAVA_ADMIN_EMAILS` | Admin e-postaları (virgülle) |
+| `NEXT_PUBLIC_CREAVA_ADMIN_EMAILS` | Middleware için aynı liste |
 
 ## Proje yapısı
 
 ```
-├── backend/app/       # FastAPI API + AI servisleri
-├── frontend/src/      # Next.js uygulaması
-├── supabase/migrations/
-└── README.md
+├── frontend/src/
+│   ├── app/                 # Sayfalar (/, /admin, /auth)
+│   └── components/creava/   # Landing + admin UI
+├── supabase/
+│   └── RESET_CREAVA.sql     # Veritabanı kurulumu
+└── backend/                 # Opsiyonel health API
 ```
-
-## Notlar
-
-- İlan scraping yapılmaz; Sahibinden linki yalnızca referans olarak saklanır.
-- Public sohbet backend service role ile çalışır; OpenAI anahtarı istemciye gitmez.
-- Supabase Auth'ta e-posta onayı açıksa kayıt sonrası onay gerekir (geliştirmede kapatabilirsiniz).
